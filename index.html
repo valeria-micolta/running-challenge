@@ -534,6 +534,76 @@
             background-clip: text;
         }
 
+        /* ── Week Navigation ── */
+        .week-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 0 32px 0 28px;
+        }
+
+        .week-nav button {
+            background: transparent;
+            border: 1.5px solid rgba(0, 255, 255, 0.3);
+            color: var(--cyan);
+            font-size: 1rem;
+            font-weight: 800;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .week-nav button:disabled {
+            opacity: 0.25;
+            cursor: default;
+        }
+
+        @media (hover: hover) {
+            .week-nav button:not(:disabled):hover {
+                background: rgba(0, 255, 255, 0.1);
+                border-color: var(--cyan);
+                box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+            }
+        }
+
+        .week-nav .week-indicator {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            color: var(--purple);
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ── Future Day Cells ── */
+        .day-cell.future {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        .day-cell.future:active {
+            transform: none;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        @media (hover: hover) {
+            .day-cell.future:hover {
+                border-color: rgba(177, 110, 255, 0.25);
+                background: rgba(255, 255, 255, 0.03);
+                transform: none;
+                box-shadow: none;
+            }
+        }
+
         /* ── Legend ── */
         .legend {
             display: flex;
@@ -573,6 +643,21 @@
             border: 1px solid var(--gold);
         }
 
+        /* ── Motivation ── */
+        .motivation {
+            text-align: center;
+            margin-top: 14px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 0.7rem;
+            background: linear-gradient(135deg, var(--pink), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-style: italic;
+            letter-spacing: 0.3px;
+        }
+
         /* ═══════════════════════════════════════
            RESPONSIVE — SCALING UP FROM MOBILE
            ═══════════════════════════════════════ */
@@ -587,10 +672,14 @@
             .day-cell .day-number { font-size: 0.4rem; }
             .week-label { width: 18px; font-size: 0.4rem; }
             .day-header { padding-left: 22px; padding-right: 28px; }
+            .week-nav { padding: 0 28px 0 22px; }
+            .week-nav button { width: 36px; height: 36px; font-size: 0.85rem; }
+            .week-nav .week-indicator { font-size: 0.65rem; }
             .prize-cell { width: 22px; }
             .prize-btn { width: 20px; height: 20px; font-size: 0.6rem; }
             .prize-btn.claimable, .prize-btn.claimed { font-size: 0.7rem; }
             .stat-box .stat-value { font-size: 1.1rem; }
+            .motivation { font-size: 0.6rem; }
         }
 
         /* Phones showing sticker info (≥ 400px) */
@@ -623,6 +712,9 @@
             .day-header { gap: 6px; padding-left: 34px; padding-right: 38px; margin-bottom: 5px; }
             .day-header span { font-size: 0.6rem; }
             .week-label { width: 28px; font-size: 0.5rem; }
+            .week-nav { padding: 0 38px 0 34px; }
+            .week-nav .week-indicator { font-size: 0.8rem; }
+            .motivation { font-size: 0.75rem; }
 
             .day-cell { border-radius: 12px; border-width: 2px; }
             .day-cell .day-number { font-size: 0.6rem; top: 3px; right: 5px; }
@@ -656,6 +748,9 @@
             .day-header { gap: 8px; padding-left: 48px; padding-right: 50px; margin-bottom: 6px; }
             .day-header span { font-size: 0.7rem; letter-spacing: 2px; }
             .week-label { width: 40px; font-size: 0.6rem; letter-spacing: 1px; }
+            .week-nav { padding: 0 50px 0 48px; }
+            .week-nav .week-indicator { font-size: 0.85rem; letter-spacing: 2px; }
+            .motivation { font-size: 0.8rem; }
 
             .day-cell { border-radius: 14px; }
             .day-cell .day-number { font-size: 0.65rem; }
@@ -737,6 +832,8 @@
             <span>Race Day</span>
         </div>
     </div>
+
+    <div class="motivation" id="motivation"></div>
 </div>
 
 <!-- Entry Modal -->
@@ -794,9 +891,54 @@
         if (changed) localStorage.setItem('runClubData', JSON.stringify(d));
     })();
 
+    const MOTIVATIONAL_PHRASES = [
+        "Every run makes you stronger than yesterday",
+        "The hardest step is the one out the door",
+        "You don't have to be fast, you just have to go",
+        "Your future self will thank you for this run",
+        "Run the mile you're in",
+        "Strong legs, stronger mind",
+        "Lace up and let the magic happen",
+        "You are tougher than any distance",
+        "Progress, not perfection",
+        "The road is calling — answer it",
+        "One step at a time, one day at a time",
+        "Run like nobody's watching",
+        "Today's run is tomorrow's strength",
+        "You were born to move",
+        "Chase the feeling, not the finish line",
+        "Every kilometre counts",
+        "Trust the training, trust yourself",
+        "Sweat now, shine later",
+        "Your only competition is who you were yesterday",
+        "Keep going — you're building something amazing",
+        "Rain or shine, you've got this",
+        "Run with heart, finish with pride",
+        "Small steps lead to big distances",
+        "Believe in the run, believe in you",
+        "The best run is the one you almost skipped",
+        "Breathe in courage, breathe out doubt",
+        "You're not just running — you're becoming",
+        "Legs feed the wolf",
+        "No bad runs, only tough ones that make you tougher",
+        "The finish line is just the beginning"
+    ];
+
     let data = JSON.parse(localStorage.getItem('runClubData') || '{}');
     let currentDateKey = null;
     let currentPrizeWeek = null;
+
+    // Determine which week to show initially (current week or week 0)
+    let currentWeekIdx = (function() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const diffMs = today - START_DATE;
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        const weekIdx = Math.floor(diffDays / 7);
+        if (weekIdx < 0) return 0;
+        if (weekIdx > 9) return 9;
+        return weekIdx;
+    })();
 
     function dateKey(d) {
         const year = d.getFullYear();
@@ -862,6 +1004,29 @@
             dayNames = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
         }
 
+        // Week navigation
+        const nav = document.createElement('div');
+        nav.className = 'week-nav';
+
+        const prevBtn = document.createElement('button');
+        prevBtn.innerHTML = '&#9664;';
+        prevBtn.disabled = currentWeekIdx === 0;
+        prevBtn.addEventListener('click', () => { currentWeekIdx--; buildChart(); });
+
+        const weekIndicator = document.createElement('span');
+        weekIndicator.className = 'week-indicator';
+        weekIndicator.textContent = `Week ${currentWeekIdx + 1} of 10`;
+
+        const nextBtn = document.createElement('button');
+        nextBtn.innerHTML = '&#9654;';
+        nextBtn.disabled = currentWeekIdx === 9;
+        nextBtn.addEventListener('click', () => { currentWeekIdx++; buildChart(); });
+
+        nav.appendChild(prevBtn);
+        nav.appendChild(weekIndicator);
+        nav.appendChild(nextBtn);
+        chart.appendChild(nav);
+
         // Day headers
         const headerRow = document.createElement('div');
         headerRow.className = 'day-header';
@@ -876,102 +1041,116 @@
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
-        weeks.forEach((week, weekIdx) => {
-            const row = document.createElement('div');
-            row.className = 'week-row';
+        const week = weeks[currentWeekIdx];
+        const weekIdx = currentWeekIdx;
 
-            const label = document.createElement('div');
-            label.className = 'week-label';
-            label.textContent = w < 400 ? `${weekIdx + 1}` : `WK${weekIdx + 1}`;
-            row.appendChild(label);
+        const row = document.createElement('div');
+        row.className = 'week-row';
 
-            const daysDiv = document.createElement('div');
-            daysDiv.className = 'days-container';
+        const label = document.createElement('div');
+        label.className = 'week-label';
+        label.textContent = w < 400 ? `${weekIdx + 1}` : `WK${weekIdx + 1}`;
+        row.appendChild(label);
 
-            let weekStickers = 0;
+        const daysDiv = document.createElement('div');
+        daysDiv.className = 'days-container';
 
-            week.forEach(dayObj => {
-                const cell = document.createElement('div');
-                cell.className = 'day-cell';
+        let weekStickers = 0;
 
-                if (!dayObj.date) {
-                    cell.classList.add('empty');
-                    daysDiv.appendChild(cell);
-                    return;
-                }
+        week.forEach(dayObj => {
+            const cell = document.createElement('div');
+            cell.className = 'day-cell';
 
-                const key = dateKey(dayObj.date);
-                const isRaceDay = key === RACE_DATE;
-                const isToday = dayObj.date.getTime() === today.getTime();
-
-                const dayNum = document.createElement('div');
-                dayNum.className = 'day-number';
-                dayNum.textContent = dayObj.date.getDate();
-                cell.appendChild(dayNum);
-
-                if (isRaceDay) {
-                    cell.classList.add('race-day');
-                    if (!data[key]) {
-                        const flag = document.createElement('div');
-                        flag.className = 'race-flag';
-                        flag.textContent = '\u{1F3C1}';
-                        cell.appendChild(flag);
-                        const raceLabel = document.createElement('div');
-                        raceLabel.className = 'race-label';
-                        raceLabel.textContent = 'RACE';
-                        cell.appendChild(raceLabel);
-                    }
-                }
-
-                if (isToday) cell.classList.add('is-today');
-
-                if (data[key]) {
-                    cell.classList.add('has-sticker');
-                    weekStickers++;
-
-                    const sticker = document.createElement('div');
-                    sticker.className = 'sticker-icon';
-                    sticker.textContent = getRandomSticker(key);
-                    cell.appendChild(sticker);
-
-                    const info = document.createElement('div');
-                    info.className = 'sticker-info';
-                    info.textContent = `${data[key].km}km \u00B7 ${formatDuration(data[key].minutes)}`;
-                    cell.appendChild(info);
-                }
-
-                cell.addEventListener('click', () => openModal(key, dayObj.date));
+            if (!dayObj.date) {
+                cell.classList.add('empty');
                 daysDiv.appendChild(cell);
-            });
-
-            row.appendChild(daysDiv);
-
-            // Prize cell
-            const prizeCell = document.createElement('div');
-            prizeCell.className = 'prize-cell';
-            const prizeBtn = document.createElement('button');
-            prizeBtn.className = 'prize-btn';
-
-            const prizeClaimed = data[`prize_week_${weekIdx}`];
-
-            if (prizeClaimed) {
-                prizeBtn.classList.add('claimed');
-                prizeBtn.textContent = '\u{1F31F}';
-            } else if (weekStickers >= 3) {
-                prizeBtn.classList.add('claimable');
-                prizeBtn.textContent = '\u{1F381}';
-                prizeBtn.addEventListener('click', () => openPrizeModal(weekIdx));
-            } else {
-                prizeBtn.textContent = `${weekStickers}/3`;
+                return;
             }
 
-            prizeCell.appendChild(prizeBtn);
-            row.appendChild(prizeCell);
+            const key = dateKey(dayObj.date);
+            const isRaceDay = key === RACE_DATE;
+            const isToday = dayObj.date.getTime() === today.getTime();
+            const isFuture = dayObj.date > today;
 
-            chart.appendChild(row);
+            const dayNum = document.createElement('div');
+            dayNum.className = 'day-number';
+            dayNum.textContent = dayObj.date.getDate();
+            cell.appendChild(dayNum);
+
+            if (isRaceDay) {
+                cell.classList.add('race-day');
+                if (!data[key]) {
+                    const flag = document.createElement('div');
+                    flag.className = 'race-flag';
+                    flag.textContent = '\u{1F3C1}';
+                    cell.appendChild(flag);
+                    const raceLabel = document.createElement('div');
+                    raceLabel.className = 'race-label';
+                    raceLabel.textContent = 'RACE';
+                    cell.appendChild(raceLabel);
+                }
+            }
+
+            if (isToday) cell.classList.add('is-today');
+
+            if (isFuture) {
+                cell.classList.add('future');
+            }
+
+            if (data[key]) {
+                cell.classList.add('has-sticker');
+                weekStickers++;
+
+                const sticker = document.createElement('div');
+                sticker.className = 'sticker-icon';
+                sticker.textContent = getRandomSticker(key);
+                cell.appendChild(sticker);
+
+                const info = document.createElement('div');
+                info.className = 'sticker-info';
+                info.textContent = `${data[key].km}km \u00B7 ${formatDuration(data[key].minutes)}`;
+                cell.appendChild(info);
+            }
+
+            if (!isFuture) {
+                cell.addEventListener('click', () => openModal(key, dayObj.date));
+            }
+            daysDiv.appendChild(cell);
         });
 
+        row.appendChild(daysDiv);
+
+        // Prize cell
+        const prizeCell = document.createElement('div');
+        prizeCell.className = 'prize-cell';
+        const prizeBtn = document.createElement('button');
+        prizeBtn.className = 'prize-btn';
+
+        const prizeClaimed = data[`prize_week_${weekIdx}`];
+
+        if (prizeClaimed) {
+            prizeBtn.classList.add('claimed');
+            prizeBtn.textContent = '\u{1F31F}';
+        } else if (weekStickers >= 3) {
+            prizeBtn.classList.add('claimable');
+            prizeBtn.textContent = '\u{1F381}';
+            prizeBtn.addEventListener('click', () => openPrizeModal(weekIdx));
+        } else {
+            prizeBtn.textContent = `${weekStickers}/3`;
+        }
+
+        prizeCell.appendChild(prizeBtn);
+        row.appendChild(prizeCell);
+
+        chart.appendChild(row);
+
         updateStats();
+
+        // Daily motivational phrase
+        const now = new Date();
+        const startOfYear = new Date(now.getFullYear(), 0, 0);
+        const dayOfYear = Math.floor((now - startOfYear) / (1000 * 60 * 60 * 24));
+        document.getElementById('motivation').textContent = '"' + MOTIVATIONAL_PHRASES[dayOfYear % MOTIVATIONAL_PHRASES.length] + '"';
     }
 
     function updateStats() {
@@ -1091,6 +1270,14 @@
         }
         if (e.key === 'Enter' && document.getElementById('entryModal').classList.contains('active')) {
             saveEntry();
+        }
+        if (e.key === 'ArrowLeft' && currentWeekIdx > 0 && !document.getElementById('entryModal').classList.contains('active')) {
+            currentWeekIdx--;
+            buildChart();
+        }
+        if (e.key === 'ArrowRight' && currentWeekIdx < 9 && !document.getElementById('entryModal').classList.contains('active')) {
+            currentWeekIdx++;
+            buildChart();
         }
     });
 
