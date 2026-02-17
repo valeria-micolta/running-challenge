@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Run Club Sticker Chart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Ranchers&family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --pink: #ff6ec7;
+            --cyan: #00ffff;
+            --purple: #b16eff;
+            --gold: #ffe66d;
+            --lime: #7dff6e;
+            --bg-dark: #1a0533;
+            --bg-mid: #2d1b69;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-mid) 30%, #0f3460 60%, var(--bg-dark) 100%);
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 12px;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Starfield */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+                radial-gradient(2px 2px at 40px 70px, var(--pink), transparent),
+                radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+                radial-gradient(2px 2px at 160px 120px, var(--cyan), transparent),
+                radial-gradient(1px 1px at 200px 60px, #fff, transparent),
+                radial-gradient(2px 2px at 300px 90px, var(--pink), transparent),
+                radial-gradient(1px 1px at 400px 150px, #fff, transparent),
+                radial-gradient(2px 2px at 500px 40px, var(--cyan), transparent);
+            background-size: 600px 200px;
+            animation: twinkle 4s ease-in-out infinite alternate;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── Header ── */
+        .header {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            font-family: 'Ranchers', cursive;
+            font-size: 2.4rem;
+            background: linear-gradient(180deg, var(--pink), #ff9a56, var(--gold), var(--lime), #6ec7ff, var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 15px rgba(255, 110, 199, 0.5));
+            letter-spacing: 3px;
+            line-height: 1.1;
+        }
+
+        .header .subtitle {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            color: var(--cyan);
+            font-size: 0.65rem;
+            margin-top: 2px;
+            text-shadow: 0 0 10px var(--cyan);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .header .race-info {
+            margin-top: 6px;
+            font-size: 0.7rem;
+            color: var(--pink);
+            font-weight: 700;
+        }
+
+        .running-icons {
+            font-size: 1.3rem;
+            margin-top: 4px;
+        }
+
+        /* ── Stats Bar ── */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, rgba(255, 110, 199, 0.12), rgba(110, 199, 255, 0.12));
+            border: 1.5px solid rgba(255, 110, 199, 0.3);
+            border-radius: 12px;
+            padding: 8px 4px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-box .stat-value {
+            font-family: 'Ranchers', cursive;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, var(--pink), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-box .stat-label {
+            color: #b0b0ff;
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        /* ── Chart ── */
+        .chart {
+            background: linear-gradient(135deg, rgba(30, 15, 60, 0.92), rgba(15, 30, 60, 0.92));
+            border-radius: 16px;
+            padding: 10px 8px;
+            border: 2px solid rgba(177, 110, 255, 0.4);
+            box-shadow:
+                0 0 20px rgba(255, 110, 199, 0.15),
+                0 0 40px rgba(110, 199, 255, 0.08);
+        }
+
+        .day-header {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 4px;
+            padding-left: 28px;
+            padding-right: 32px;
+        }
+
+        .day-header span {
+            flex: 1;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            color: var(--cyan);
+            font-size: 0.55rem;
+            letter-spacing: 1px;
+        }
+
+        .week-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+            gap: 4px;
+        }
+
+        .week-label {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            color: var(--purple);
+            font-size: 0.45rem;
+            width: 24px;
+            text-align: right;
+            flex-shrink: 0;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .days-container {
+            display: flex;
+            gap: 4px;
+            flex: 1;
+        }
+
+        /* ── Day Cells ── */
+        .day-cell {
+            flex: 1;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1.5px dashed rgba(177, 110, 255, 0.25);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .day-cell:active {
+            transform: scale(0.93);
+            background: rgba(255, 110, 199, 0.15);
+        }
+
+        @media (hover: hover) {
+            .day-cell:hover {
+                border-color: rgba(255, 110, 199, 0.6);
+                background: rgba(255, 110, 199, 0.08);
+                transform: scale(1.05);
+                box-shadow: 0 0 12px rgba(255, 110, 199, 0.2);
+            }
+        }
+
+        .day-cell.empty {
+            visibility: hidden;
+        }
+
+        .day-cell .day-number {
+            font-size: 0.5rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.3);
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            line-height: 1;
+        }
+
+        .day-cell.has-sticker {
+            border-style: solid;
+            border-color: transparent;
+            background: linear-gradient(135deg, rgba(255, 110, 199, 0.15), rgba(110, 199, 255, 0.15));
+            animation: stickerPop 0.4s ease-out;
+        }
+
+        .day-cell.has-sticker::before {
+            content: '';
+            position: absolute;
+            inset: -1.5px;
+            border-radius: 10px;
+            padding: 1.5px;
+            background: linear-gradient(135deg, var(--pink), var(--gold), #6ec7ff, var(--purple));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+
+        @keyframes stickerPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .sticker-icon {
+            font-size: 1.3rem;
+            line-height: 1;
+            filter: drop-shadow(0 0 4px rgba(255, 110, 199, 0.5));
+        }
+
+        .sticker-info {
+            font-size: 0.4rem;
+            color: #b0b0ff;
+            margin-top: 1px;
+            font-weight: 800;
+            text-align: center;
+            line-height: 1.1;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding: 0 2px;
+        }
+
+        /* ── Race Day ── */
+        .day-cell.race-day {
+            border-color: var(--gold);
+            border-style: solid;
+            border-width: 1.5px;
+            background: linear-gradient(135deg, rgba(255, 230, 109, 0.1), rgba(255, 110, 199, 0.1));
+            animation: raceGlow 2s ease-in-out infinite alternate;
+        }
+
+        .day-cell.race-day .day-number {
+            color: var(--gold);
+            font-weight: 900;
+        }
+
+        @keyframes raceGlow {
+            0% { box-shadow: 0 0 8px rgba(255, 230, 109, 0.3); }
+            100% { box-shadow: 0 0 18px rgba(255, 230, 109, 0.5), 0 0 30px rgba(255, 110, 199, 0.2); }
+        }
+
+        .race-label {
+            font-size: 0.35rem;
+            color: var(--gold);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            position: absolute;
+            bottom: 2px;
+        }
+
+        .race-flag {
+            font-size: 1rem;
+            filter: drop-shadow(0 0 6px rgba(255, 230, 109, 0.7));
+        }
+
+        /* ── Today ── */
+        .day-cell.is-today {
+            box-shadow: inset 0 0 0 1.5px rgba(0, 255, 255, 0.5);
+        }
+
+        .day-cell.is-today .day-number {
+            color: var(--cyan);
+            font-weight: 900;
+        }
+
+        /* ── Prize Column ── */
+        .prize-cell {
+            width: 28px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .prize-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1.5px dashed rgba(255, 230, 109, 0.25);
+            background: transparent;
+            cursor: default;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            transition: all 0.3s ease;
+            position: relative;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .prize-btn.claimable {
+            border: 1.5px solid var(--gold);
+            background: linear-gradient(135deg, rgba(255, 230, 109, 0.15), rgba(255, 110, 199, 0.15));
+            cursor: pointer;
+            animation: prizePulse 1.5s ease-in-out infinite;
+            font-size: 0.85rem;
+        }
+
+        .prize-btn.claimed {
+            border: 1.5px solid var(--lime);
+            background: linear-gradient(135deg, rgba(125, 255, 110, 0.15), rgba(110, 199, 255, 0.15));
+            cursor: default;
+            font-size: 0.85rem;
+        }
+
+        @keyframes prizePulse {
+            0%, 100% { box-shadow: 0 0 6px rgba(255, 230, 109, 0.3); transform: scale(1); }
+            50% { box-shadow: 0 0 14px rgba(255, 230, 109, 0.6); transform: scale(1.12); }
+        }
+
+        /* ── Modal ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1e0f3c, #0f1e3c);
+            border-radius: 20px;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 340px;
+            border: 2px solid rgba(177, 110, 255, 0.5);
+            box-shadow: 0 0 30px rgba(255, 110, 199, 0.3);
+            position: relative;
+        }
+
+        .modal h2 {
+            font-family: 'Ranchers', cursive;
+            text-align: center;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--pink), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.3rem;
+        }
+
+        .modal-date {
+            text-align: center;
+            color: var(--cyan);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 0.75rem;
+            margin-bottom: 18px;
+            letter-spacing: 1px;
+        }
+
+        .modal label {
+            display: block;
+            color: var(--purple);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 0.75rem;
+            margin-bottom: 6px;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 2px solid rgba(177, 110, 255, 0.3);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px; /* prevents iOS zoom */
+            font-weight: 600;
+            margin-bottom: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .modal input:focus {
+            border-color: var(--pink);
+            box-shadow: 0 0 10px rgba(255, 110, 199, 0.3);
+        }
+
+        .modal input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--pink), var(--purple));
+            color: #fff;
+        }
+
+        .btn-save:active {
+            transform: scale(0.97);
+        }
+
+        @media (hover: hover) {
+            .btn-save:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 20px rgba(255, 110, 199, 0.4);
+            }
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.05);
+            color: #b0b0ff;
+            border: 1px solid rgba(177, 110, 255, 0.3);
+        }
+
+        .btn-delete {
+            flex: 0;
+            padding: 14px;
+            background: rgba(255, 80, 80, 0.15);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 80, 80, 0.3);
+        }
+
+        /* Prize modal */
+        .prize-modal { text-align: center; }
+
+        .prize-modal .prize-icon-big {
+            font-size: 3.5rem;
+            margin: 8px 0;
+            animation: stickerPop 0.5s ease-out;
+        }
+
+        .prize-modal p {
+            color: #b0b0ff;
+            margin: 8px 0;
+            line-height: 1.5;
+            font-size: 0.85rem;
+        }
+
+        .prize-modal .congrats {
+            font-family: 'Ranchers', cursive;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, var(--gold), var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ── Legend ── */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .legend-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .legend-swatch.today {
+            border: 1.5px solid var(--cyan);
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        .legend-swatch.sticker {
+            background: linear-gradient(135deg, rgba(255, 110, 199, 0.3), rgba(110, 199, 255, 0.3));
+            border: 1px solid var(--pink);
+        }
+
+        .legend-swatch.race {
+            background: linear-gradient(135deg, rgba(255, 230, 109, 0.2), rgba(255, 110, 199, 0.2));
+            border: 1px solid var(--gold);
+        }
+
+        /* ═══════════════════════════════════════
+           RESPONSIVE — SCALING UP FROM MOBILE
+           ═══════════════════════════════════════ */
+
+        /* Small phones (≤ 360px) */
+        @media (max-width: 360px) {
+            body { padding: 8px 4px; }
+            .header h1 { font-size: 1.8rem; }
+            .sticker-icon { font-size: 1rem; }
+            .sticker-info { display: none; }
+            .day-cell { border-radius: 8px; }
+            .day-cell .day-number { font-size: 0.4rem; }
+            .week-label { width: 18px; font-size: 0.4rem; }
+            .day-header { padding-left: 22px; padding-right: 28px; }
+            .prize-cell { width: 22px; }
+            .prize-btn { width: 20px; height: 20px; font-size: 0.6rem; }
+            .prize-btn.claimable, .prize-btn.claimed { font-size: 0.7rem; }
+            .stat-box .stat-value { font-size: 1.1rem; }
+        }
+
+        /* Phones showing sticker info (≥ 400px) */
+        @media (min-width: 400px) {
+            .sticker-info { font-size: 0.45rem; }
+            .sticker-icon { font-size: 1.4rem; }
+            .day-cell .day-number { font-size: 0.55rem; }
+            .prize-cell { width: 32px; }
+            .prize-btn { width: 26px; height: 26px; font-size: 0.75rem; }
+            .prize-btn.claimable, .prize-btn.claimed { font-size: 0.9rem; }
+        }
+
+        /* Larger phones / small tablets (≥ 500px) */
+        @media (min-width: 500px) {
+            body { padding: 16px; }
+            .header h1 { font-size: 2.8rem; }
+            .header .subtitle { font-size: 0.75rem; }
+            .header .race-info { font-size: 0.8rem; }
+            .running-icons { font-size: 1.5rem; }
+            .header { margin-bottom: 20px; }
+
+            .stats-bar { gap: 10px; margin-bottom: 18px; }
+            .stat-box { padding: 10px 8px; border-radius: 14px; }
+            .stat-box .stat-value { font-size: 1.5rem; }
+            .stat-box .stat-label { font-size: 0.6rem; }
+
+            .chart { padding: 14px 12px; border-radius: 20px; }
+            .week-row { gap: 6px; margin-bottom: 6px; }
+            .days-container { gap: 6px; }
+            .day-header { gap: 6px; padding-left: 34px; padding-right: 38px; margin-bottom: 5px; }
+            .day-header span { font-size: 0.6rem; }
+            .week-label { width: 28px; font-size: 0.5rem; }
+
+            .day-cell { border-radius: 12px; border-width: 2px; }
+            .day-cell .day-number { font-size: 0.6rem; top: 3px; right: 5px; }
+            .day-cell.has-sticker::before { border-radius: 12px; inset: -2px; padding: 2px; }
+            .sticker-icon { font-size: 1.6rem; }
+            .sticker-info { font-size: 0.5rem; }
+
+            .race-flag { font-size: 1.2rem; }
+            .race-label { font-size: 0.4rem; }
+
+            .prize-cell { width: 36px; }
+            .prize-btn { width: 30px; height: 30px; font-size: 0.8rem; }
+            .prize-btn.claimable, .prize-btn.claimed { font-size: 1rem; }
+        }
+
+        /* Tablets (≥ 700px) */
+        @media (min-width: 700px) {
+            body { padding: 20px; }
+            .header h1 { font-size: 3.2rem; letter-spacing: 4px; }
+            .header .subtitle { font-size: 0.85rem; letter-spacing: 5px; }
+            .header { margin-bottom: 24px; }
+
+            .stats-bar { gap: 14px; margin-bottom: 22px; }
+            .stat-box { padding: 12px 16px; border-radius: 16px; border-width: 2px; }
+            .stat-box .stat-value { font-size: 1.8rem; }
+            .stat-box .stat-label { font-size: 0.7rem; letter-spacing: 2px; }
+
+            .chart { padding: 20px 16px; border-radius: 22px; }
+            .week-row { gap: 8px; margin-bottom: 8px; }
+            .days-container { gap: 8px; }
+            .day-header { gap: 8px; padding-left: 48px; padding-right: 50px; margin-bottom: 6px; }
+            .day-header span { font-size: 0.7rem; letter-spacing: 2px; }
+            .week-label { width: 40px; font-size: 0.6rem; letter-spacing: 1px; }
+
+            .day-cell { border-radius: 14px; }
+            .day-cell .day-number { font-size: 0.65rem; }
+            .day-cell.has-sticker::before { border-radius: 14px; }
+            .sticker-icon { font-size: 1.8rem; }
+            .sticker-info { font-size: 0.55rem; margin-top: 2px; }
+
+            .race-flag { font-size: 1.4rem; }
+            .race-label { font-size: 0.45rem; bottom: 3px; }
+
+            .prize-cell { width: 44px; }
+            .prize-btn { width: 36px; height: 36px; font-size: 0.9rem; border-width: 2px; }
+            .prize-btn.claimable, .prize-btn.claimed { font-size: 1.2rem; }
+
+            .legend { gap: 22px; margin-top: 16px; }
+            .legend-item { font-size: 0.7rem; }
+            .legend-swatch { width: 14px; height: 14px; }
+        }
+
+        /* Desktop (≥ 900px) */
+        @media (min-width: 900px) {
+            .header h1 { font-size: 3.6rem; }
+            .stat-box .stat-value { font-size: 2rem; }
+
+            .chart { padding: 24px 20px; }
+            .day-cell { border-radius: 16px; }
+            .day-cell.has-sticker::before { border-radius: 16px; }
+            .sticker-icon { font-size: 2rem; }
+            .sticker-info { font-size: 0.6rem; }
+
+            .prize-cell { width: 50px; }
+            .prize-btn { width: 40px; height: 40px; }
+            .prize-btn.claimable, .prize-btn.claimed { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Run Club</h1>
+        <div class="subtitle">Sticker Reward Chart</div>
+        <div class="running-icons">&#127939;&#8205;&#9792;&#65039; &#10024; &#127752; &#10024; &#128302;</div>
+        <div class="race-info">&#127941; Race Day: Sunday, April 26, 2026 &#127941;</div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-box">
+            <div class="stat-value" id="totalRuns">0</div>
+            <div class="stat-label">Runs</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value" id="totalKm">0</div>
+            <div class="stat-label">KM</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value" id="totalTime">0:00</div>
+            <div class="stat-label">Time</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value" id="totalPrizes">0</div>
+            <div class="stat-label">Prizes</div>
+        </div>
+    </div>
+
+    <div class="chart" id="chart"></div>
+
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-swatch today"></div>
+            <span>Today</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-swatch sticker"></div>
+            <span>Completed Run</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-swatch race"></div>
+            <span>Race Day</span>
+        </div>
+    </div>
+</div>
+
+<!-- Entry Modal -->
+<div class="modal-overlay" id="entryModal">
+    <div class="modal">
+        <h2>&#128150; Log Your Run &#128150;</h2>
+        <div class="modal-date" id="modalDate"></div>
+        <label>&#128507; Distance (km)</label>
+        <input type="number" id="inputKm" placeholder="e.g. 5" step="0.1" min="0" inputmode="decimal">
+        <label>&#9201; Duration (minutes)</label>
+        <input type="number" id="inputMinutes" placeholder="e.g. 30" step="1" min="0" inputmode="numeric">
+        <div class="modal-buttons">
+            <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-delete" id="deleteBtn" onclick="deleteEntry()" style="display:none">&#128465;</button>
+            <button class="btn btn-save" onclick="saveEntry()">Stick It! &#11088;</button>
+        </div>
+    </div>
+</div>
+
+<!-- Prize Modal -->
+<div class="modal-overlay" id="prizeModal">
+    <div class="modal prize-modal">
+        <h2>&#127881; Prize Time! &#127881;</h2>
+        <div class="prize-icon-big" id="prizeIcon">&#127873;</div>
+        <p class="congrats">You crushed it this week!</p>
+        <p>3+ runs completed — you've earned a reward!<br>Treat yourself to something awesome &#10024;</p>
+        <div class="modal-buttons">
+            <button class="btn btn-save" onclick="claimPrize()" style="width:100%">Claim My Prize! &#127942;</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const START_DATE = new Date(2026, 1, 16); // Feb 16, 2026 (Mon)
+    const END_DATE = new Date(2026, 3, 26);   // Apr 26, 2026 (Sun)
+    const RACE_DATE = '2026-04-26';
+
+    const STICKER_POOL = [
+        '\u{1F3C3}\u200D\u2640\uFE0F', '\u{1F45F}', '\u{1F525}', '\u2B50', '\u{1F31F}',
+        '\u{1F308}', '\u26A1', '\u{1F4AA}', '\u{1F60E}', '\u{1F984}',
+        '\u{1F680}', '\u{1F31E}', '\u{1F48E}', '\u{1F33A}', '\u{1F338}',
+        '\u{1F3C5}', '\u{1F9E1}', '\u{1F49C}', '\u2728', '\u{1F6E4}\uFE0F'
+    ];
+
+    // Reset prizes on load
+    (function resetPrizes() {
+        let d = JSON.parse(localStorage.getItem('runClubData') || '{}');
+        let changed = false;
+        Object.keys(d).forEach(key => {
+            if (key.startsWith('prize_week_')) {
+                delete d[key];
+                changed = true;
+            }
+        });
+        if (changed) localStorage.setItem('runClubData', JSON.stringify(d));
+    })();
+
+    let data = JSON.parse(localStorage.getItem('runClubData') || '{}');
+    let currentDateKey = null;
+    let currentPrizeWeek = null;
+
+    function dateKey(d) {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function formatDate(d) {
+        return d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    }
+
+    function getRandomSticker(key) {
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) {
+            hash = ((hash << 5) - hash) + key.charCodeAt(i);
+            hash |= 0;
+        }
+        return STICKER_POOL[Math.abs(hash) % STICKER_POOL.length];
+    }
+
+    function formatDuration(mins) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h > 0) return `${h}h${m > 0 ? m + 'm' : ''}`;
+        return `${m}m`;
+    }
+
+    function getWeeks() {
+        const weeks = [];
+        let current = new Date(START_DATE);
+
+        while (current <= END_DATE) {
+            const week = [];
+            const monday = new Date(current);
+
+            for (let i = 0; i < 7; i++) {
+                const day = new Date(monday);
+                day.setDate(monday.getDate() + i);
+                if (day >= START_DATE && day <= END_DATE) {
+                    week.push({ date: new Date(day), index: i });
+                } else {
+                    week.push({ date: null, index: i });
+                }
+            }
+            weeks.push(week);
+            current.setDate(current.getDate() + 7);
+        }
+        return weeks;
+    }
+
+    function buildChart() {
+        const chart = document.getElementById('chart');
+        chart.innerHTML = '';
+
+        const w = window.innerWidth;
+        let dayNames;
+        if (w < 400) {
+            dayNames = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+        } else if (w < 700) {
+            dayNames = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+        } else {
+            dayNames = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+        }
+
+        // Day headers
+        const headerRow = document.createElement('div');
+        headerRow.className = 'day-header';
+        dayNames.forEach(name => {
+            const span = document.createElement('span');
+            span.textContent = name;
+            headerRow.appendChild(span);
+        });
+        chart.appendChild(headerRow);
+
+        const weeks = getWeeks();
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        weeks.forEach((week, weekIdx) => {
+            const row = document.createElement('div');
+            row.className = 'week-row';
+
+            const label = document.createElement('div');
+            label.className = 'week-label';
+            label.textContent = w < 400 ? `${weekIdx + 1}` : `WK${weekIdx + 1}`;
+            row.appendChild(label);
+
+            const daysDiv = document.createElement('div');
+            daysDiv.className = 'days-container';
+
+            let weekStickers = 0;
+
+            week.forEach(dayObj => {
+                const cell = document.createElement('div');
+                cell.className = 'day-cell';
+
+                if (!dayObj.date) {
+                    cell.classList.add('empty');
+                    daysDiv.appendChild(cell);
+                    return;
+                }
+
+                const key = dateKey(dayObj.date);
+                const isRaceDay = key === RACE_DATE;
+                const isToday = dayObj.date.getTime() === today.getTime();
+
+                const dayNum = document.createElement('div');
+                dayNum.className = 'day-number';
+                dayNum.textContent = dayObj.date.getDate();
+                cell.appendChild(dayNum);
+
+                if (isRaceDay) {
+                    cell.classList.add('race-day');
+                    if (!data[key]) {
+                        const flag = document.createElement('div');
+                        flag.className = 'race-flag';
+                        flag.textContent = '\u{1F3C1}';
+                        cell.appendChild(flag);
+                        const raceLabel = document.createElement('div');
+                        raceLabel.className = 'race-label';
+                        raceLabel.textContent = 'RACE';
+                        cell.appendChild(raceLabel);
+                    }
+                }
+
+                if (isToday) cell.classList.add('is-today');
+
+                if (data[key]) {
+                    cell.classList.add('has-sticker');
+                    weekStickers++;
+
+                    const sticker = document.createElement('div');
+                    sticker.className = 'sticker-icon';
+                    sticker.textContent = getRandomSticker(key);
+                    cell.appendChild(sticker);
+
+                    const info = document.createElement('div');
+                    info.className = 'sticker-info';
+                    info.textContent = `${data[key].km}km \u00B7 ${formatDuration(data[key].minutes)}`;
+                    cell.appendChild(info);
+                }
+
+                cell.addEventListener('click', () => openModal(key, dayObj.date));
+                daysDiv.appendChild(cell);
+            });
+
+            row.appendChild(daysDiv);
+
+            // Prize cell
+            const prizeCell = document.createElement('div');
+            prizeCell.className = 'prize-cell';
+            const prizeBtn = document.createElement('button');
+            prizeBtn.className = 'prize-btn';
+
+            const prizeClaimed = data[`prize_week_${weekIdx}`];
+
+            if (prizeClaimed) {
+                prizeBtn.classList.add('claimed');
+                prizeBtn.textContent = '\u{1F31F}';
+            } else if (weekStickers >= 3) {
+                prizeBtn.classList.add('claimable');
+                prizeBtn.textContent = '\u{1F381}';
+                prizeBtn.addEventListener('click', () => openPrizeModal(weekIdx));
+            } else {
+                prizeBtn.textContent = `${weekStickers}/3`;
+            }
+
+            prizeCell.appendChild(prizeBtn);
+            row.appendChild(prizeCell);
+
+            chart.appendChild(row);
+        });
+
+        updateStats();
+    }
+
+    function updateStats() {
+        let totalRuns = 0, totalKm = 0, totalMins = 0, totalPrizes = 0;
+
+        Object.keys(data).forEach(key => {
+            if (key.startsWith('prize_week_')) {
+                if (data[key]) totalPrizes++;
+            } else {
+                totalRuns++;
+                totalKm += parseFloat(data[key].km) || 0;
+                totalMins += parseInt(data[key].minutes) || 0;
+            }
+        });
+
+        document.getElementById('totalRuns').textContent = totalRuns;
+        document.getElementById('totalKm').textContent = totalKm % 1 === 0 ? totalKm : totalKm.toFixed(1);
+        const h = Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        document.getElementById('totalTime').textContent = `${h}:${m.toString().padStart(2, '0')}`;
+        document.getElementById('totalPrizes').textContent = totalPrizes;
+    }
+
+    function openModal(key, date) {
+        currentDateKey = key;
+        document.getElementById('modalDate').textContent = formatDate(date);
+        document.getElementById('inputKm').value = data[key] ? data[key].km : '';
+        document.getElementById('inputMinutes').value = data[key] ? data[key].minutes : '';
+        document.getElementById('deleteBtn').style.display = data[key] ? 'block' : 'none';
+        document.getElementById('entryModal').classList.add('active');
+        setTimeout(() => document.getElementById('inputKm').focus(), 100);
+    }
+
+    function closeModal() {
+        document.getElementById('entryModal').classList.remove('active');
+        currentDateKey = null;
+    }
+
+    function saveEntry() {
+        const km = parseFloat(document.getElementById('inputKm').value);
+        const minutes = parseInt(document.getElementById('inputMinutes').value);
+
+        if (!km || km <= 0 || !minutes || minutes <= 0) {
+            document.getElementById('inputKm').style.borderColor = km > 0 ? '' : '#ff6b6b';
+            document.getElementById('inputMinutes').style.borderColor = minutes > 0 ? '' : '#ff6b6b';
+            return;
+        }
+
+        data[currentDateKey] = { km, minutes };
+        localStorage.setItem('runClubData', JSON.stringify(data));
+        closeModal();
+        buildChart();
+    }
+
+    function getWeekIndexForDate(key) {
+        const date = new Date(key + 'T00:00:00');
+        const diffMs = date - START_DATE;
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        return Math.floor(diffDays / 7);
+    }
+
+    function countStickersInWeek(weekIdx) {
+        const weeks = getWeeks();
+        if (weekIdx < 0 || weekIdx >= weeks.length) return 0;
+        let count = 0;
+        weeks[weekIdx].forEach(dayObj => {
+            if (dayObj.date && data[dateKey(dayObj.date)]) count++;
+        });
+        return count;
+    }
+
+    function deleteEntry() {
+        if (currentDateKey && data[currentDateKey]) {
+            const weekIdx = getWeekIndexForDate(currentDateKey);
+            delete data[currentDateKey];
+            // Revoke prize if week drops below 3 stickers
+            if (countStickersInWeek(weekIdx) < 3) {
+                delete data[`prize_week_${weekIdx}`];
+            }
+            localStorage.setItem('runClubData', JSON.stringify(data));
+            closeModal();
+            buildChart();
+        }
+    }
+
+    function openPrizeModal(weekIdx) {
+        currentPrizeWeek = weekIdx;
+        document.getElementById('prizeModal').classList.add('active');
+    }
+
+    function claimPrize() {
+        if (currentPrizeWeek !== null) {
+            data[`prize_week_${currentPrizeWeek}`] = true;
+            localStorage.setItem('runClubData', JSON.stringify(data));
+            document.getElementById('prizeModal').classList.remove('active');
+            currentPrizeWeek = null;
+            buildChart();
+        }
+    }
+
+    // Close modals on overlay click
+    document.getElementById('entryModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+    });
+    document.getElementById('prizeModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) {
+            e.currentTarget.classList.remove('active');
+            currentPrizeWeek = null;
+        }
+    });
+
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeModal();
+            document.getElementById('prizeModal').classList.remove('active');
+        }
+        if (e.key === 'Enter' && document.getElementById('entryModal').classList.contains('active')) {
+            saveEntry();
+        }
+    });
+
+    // Rebuild on resize (debounced)
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(buildChart, 200);
+    });
+
+    buildChart();
+</script>
+
+</body>
+</html>
